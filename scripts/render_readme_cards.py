@@ -102,18 +102,31 @@ def hero():
         f'xml:space="preserve" x="20" y="{43.2 + i * 8.3:.1f}" fill="{INK}" font-size="7.2" '
         f'textLength="800" lengthAdjust="spacing">{esc(r)}</text>'
         for i, r in enumerate(rows))
-    inner = f"""
-<defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
-<stop offset="0" stop-color="{INK}"/><stop offset=".42" stop-color="{INK}"/>
-<stop offset=".5" stop-color="{BLUE}"/><stop offset=".58" stop-color="{INK}"/>
-<stop offset="1" stop-color="{INK}"/>
+    if STATIC:
+        name1 = (f'<text x="44" y="190" font-family="{SERIF}" font-size="100" letter-spacing="-2.5" '
+                  f'fill="{INK}">Shibananda</text>')
+        name2 = (f'<text x="44" y="290" font-family="{SERIF}" font-style="italic" font-size="100" '
+                  f'letter-spacing="-2.5" fill="{INK}">Ber<tspan fill="{BLUE}">a</tspan></text>')
+        shine_def = ""
+    else:
+        name1 = (f'<text class="r" style="animation-delay:0.15s" x="44" y="190" font-family="{{SERIF}}" '
+                  f'font-size="100" letter-spacing="-2.5" fill="url(#shine)">Shibananda</text>')
+        name2 = (f'<text class="r" style="animation-delay:0.30s" x="44" y="290" font-family="{{SERIF}}" '
+                  f'font-style="italic" font-size="100" letter-spacing="-2.5" fill="url(#shine)">Bera</text>')
+        shine_def = f"""<defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+<stop offset="0" stop-color="{{INK}}"/><stop offset=".38" stop-color="{{INK}}"/>
+<stop offset=".44" stop-color="{{BLUE}}"/><stop offset=".48" stop-color="{{RED}}"/>
+<stop offset=".52" stop-color="{{YELLOW}}"/><stop offset=".56" stop-color="{{BLUE}}"/>
+<stop offset=".62" stop-color="{{INK}}"/><stop offset="1" stop-color="{{INK}}"/>
 <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0" keyTimes="0;.45;1" dur="7s" begin="1.6s" repeatCount="indefinite"/>
-</linearGradient></defs>
+</linearGradient></defs>"""
+    inner = f"""
+{shine_def}
 <rect width="880" height="420" rx="14" fill="{PAPER}"/>
 <g class="f" style="animation-delay:0s"><rect class="live" x="48" y="49" width="8" height="8" rx="2" fill="{BLUE}"/>
 <text x="66" y="57" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">FOUNDER @ SCALVTEK</text></g>
-<text class="r" style="animation-delay:0.15s" x="44" y="190" font-family="{SERIF}" font-size="100" letter-spacing="-2.5" fill="{INK}">Sibananda</text>
-<text class="r" style="animation-delay:0.30s" x="44" y="290" font-family="{SERIF}" font-style="italic" font-size="100" letter-spacing="-2.5" fill="url(#shine)">Bera</text>
+{name1}
+{name2}
 <g class="r" style="animation-delay:0.55s">
 <text x="48" y="338" font-family="{SANS}" font-size="18" fill="{FAINT}">I build digital systems, automate workflows,</text>
 <text x="48" y="365" font-family="{SANS}" font-size="18" fill="{FAINT}">and help businesses grow with them.</text></g>
@@ -123,7 +136,7 @@ def hero():
 <g transform="translate(520 46) scale(0.41) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">{ascii_text}</g>
 """
     (OUT / "hero.svg").write_text(wrap(inner, 880, 432,
-        "Sibananda Bera. Founder @ Scalvtek. I build digital systems, automate workflows, and help businesses grow with them."))
+        "Shibananda Bera. Founder @ Scalvtek. I build digital systems, automate workflows, and help businesses grow with them."))
 
 # ---------- tiles: BUILD blue, BRAND red, LEARN yellow ----------
 def countup_frames(values, unit, base_delay):
