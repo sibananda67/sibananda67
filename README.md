@@ -1,4 +1,4 @@
-<img src="./cards/hero.svg" width="100%" alt="Sibananda Bera — Founder @ Scalvtek" />
+<img src="./cards/hero.svg" width="100%" alt="Shibananda Bera — Founder @ Scalvtek" />
 
 <img src="./cards/heatmap.svg" width="100%" alt="Contribution graph" />
 
