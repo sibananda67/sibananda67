@@ -49,6 +49,8 @@ CSS = "" if STATIC else ("<style>" + font_css() +
 @keyframes arrowin{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}
 @keyframes roll{from{transform:translateY(62px)}to{transform:none}}
 @keyframes sheen{0%,55%{transform:translate(-260px,0)}85%,100%{transform:translate(560px,0)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
 .r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
 .f{opacity:0;animation:fade .9s ease-out both}
@@ -61,9 +63,11 @@ CSS = "" if STATIC else ("<style>" + font_css() +
 .sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
 .ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
 .ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.floaty{transform-box:fill-box;animation:floaty 6s ease-in-out infinite}
+.blink{animation:blink 1.1s steps(1) infinite}
 .sh{animation:sheen 5s ease-in-out infinite}
 .rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
-@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg,.floaty,.blink{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}}
 </style>""")
 
 SERIF = "'Instrument Serif', Georgia, serif"
@@ -77,16 +81,15 @@ def wrap(inner, w, h, label):
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-# ---------- ASCII portrait from the GitHub avatar ----------
+# ---------- ASCII art from the coding scene (him, glasses, typing code) ----------
 def ascii_rows():
-    from PIL import Image
-    img = Image.open("/tmp/avatar-illustrated.jpg").convert("L")
-    # face crop: centre square, keep the head large like the blog portrait
-    w, h = img.size
-    img = img.crop((int(w * 0.02), int(h * 0.02), int(w * 0.98), int(h * 0.98)))
-    img = img.resize((110, 96))
-    from PIL import ImageOps
-    img = ImageOps.autocontrast(img)
+    from PIL import Image, ImageOps
+    img = Image.open(ROOT / "coding-scene.png").convert("L")
+    # fit the whole scene into 110x96, keep proportions, pad with paper-white
+    img = ImageOps.contain(img, (110, 96))
+    canvas = Image.new("L", (110, 96), 255)
+    canvas.paste(img, ((110 - img.width) // 2, (96 - img.height) // 2))
+    img = ImageOps.autocontrast(canvas)
     chars = "@%#*+=-:. "
     rows = []
     px = img.load()
@@ -109,17 +112,28 @@ def hero():
                   f'letter-spacing="-2.5" fill="{INK}">Ber<tspan fill="{BLUE}">a</tspan></text>')
         shine_def = ""
     else:
-        name1 = (f'<text class="r" style="animation-delay:0.15s" x="44" y="190" font-family="{{SERIF}}" '
+        name1 = (f'<text class="r" style="animation-delay:0.15s" x="44" y="190" font-family="{SERIF}" '
                   f'font-size="100" letter-spacing="-2.5" fill="url(#shine)">Shibananda</text>')
-        name2 = (f'<text class="r" style="animation-delay:0.30s" x="44" y="290" font-family="{{SERIF}}" '
+        name2 = (f'<text class="r" style="animation-delay:0.30s" x="44" y="290" font-family="{SERIF}" '
                   f'font-style="italic" font-size="100" letter-spacing="-2.5" fill="url(#shine)">Bera</text>')
         shine_def = f"""<defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
-<stop offset="0" stop-color="{{INK}}"/><stop offset=".38" stop-color="{{INK}}"/>
-<stop offset=".44" stop-color="{{BLUE}}"/><stop offset=".48" stop-color="{{RED}}"/>
-<stop offset=".52" stop-color="{{YELLOW}}"/><stop offset=".56" stop-color="{{BLUE}}"/>
-<stop offset=".62" stop-color="{{INK}}"/><stop offset="1" stop-color="{{INK}}"/>
+<stop offset="0" stop-color="{INK}"/><stop offset=".42" stop-color="{INK}"/>
+<stop offset=".5" stop-color="{BLUE}"/><stop offset=".58" stop-color="{INK}"/>
+<stop offset="1" stop-color="{INK}"/>
 <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0" keyTimes="0;.45;1" dur="7s" begin="1.6s" repeatCount="indefinite"/>
 </linearGradient></defs>"""
+    # typing code lines on the laptop screen inside the ASCII scene:
+    # screen sits at cols 72-106, rows 46-77 of the 110x96 ASCII grid.
+    # Text coords: x = 20 + col*7.27, y = 43.2 + row*8.3. Lines type in
+    # one by one (SMIL, looping), like code being written live.
+    typing = ""
+    for i, (row, ln) in enumerate([(50, 175), (56, 140), (62, 160), (68, 120)]):
+        y = 43.2 + row * 8.3
+        typing += (f'<rect x="572" y="{y:.1f}" width="{ln}" height="5" fill="{INK}" opacity="0">'
+                   f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.8;1" '
+                   f'dur="8s" begin="{2.2 + i * 0.9:.1f}s" repeatCount="indefinite"/></rect>')
+    typing += (f'<rect class="blink" x="700" y="{43.2 + 68 * 8.3 - 8:.1f}" width="8" height="14" fill="{BLUE}"/>')
+    cursor = "" if STATIC else f'<rect class="blink" x="389" y="349" width="9" height="20" fill="{BLUE}"/>'
     inner = f"""
 {shine_def}
 <rect width="880" height="420" rx="14" fill="{PAPER}"/>
@@ -129,11 +143,11 @@ def hero():
 {name2}
 <g class="r" style="animation-delay:0.55s">
 <text x="48" y="338" font-family="{SANS}" font-size="18" fill="{FAINT}">I build digital systems, automate workflows,</text>
-<text x="48" y="365" font-family="{SANS}" font-size="18" fill="{FAINT}">and help businesses grow with them.</text></g>
+<text x="48" y="365" font-family="{SANS}" font-size="18" fill="{FAINT}">and help businesses grow with them.</text>{cursor}</g>
 <g class="f" style="animation-delay:0.80s">
 <text x="48" y="396" font-family="{MONO}" font-size="13" fill="{INK}">scalvtek.com</text>
 <text class="nu" x="160" y="396" font-family="{MONO}" font-size="13" fill="{BLUE}">&#8599;</text></g>
-<g transform="translate(520 46) scale(0.41) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">{ascii_text}</g>
+<g class="floaty"><g transform="translate(520 46) scale(0.41) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">{ascii_text}{typing}</g></g>
 """
     (OUT / "hero.svg").write_text(wrap(inner, 880, 432,
         "Shibananda Bera. Founder @ Scalvtek. I build digital systems, automate workflows, and help businesses grow with them."))
