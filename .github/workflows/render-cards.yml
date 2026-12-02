@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Fetch contributions + render cards
         run: |
+          pip install pillow
           python3 scripts/fetch_contributions.py
           python3 scripts/render_readme_cards.py
       - name: Commit cards
